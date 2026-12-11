@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Files — Ju-Jail SDK</title>
+    <meta name="description" content="writeFile and readFile for small payloads." />
+    <meta property="og:title" content="Files — Ju-Jail SDK" />
+    <meta property="og:description" content="writeFile and readFile for small payloads." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/operations/files.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/operations/files.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Files</h1>
+<p>Small files (≤ 16 KiB on the HTTP API): <code>writeFile</code> / <code>readFile</code>.</p></header>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="op-files" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="op-files" class="code" tabindex="0"><code>await sandbox.writeFile("note.txt", "hello\n");
+const bytes = await sandbox.readFile("note.txt");
+console.log(bytes.toString("utf8"));</code></pre>
+</div>
+<p>Paths are relative to the guest workspace. For larger payloads use <a href="/docs/operations/streaming.html">streaming</a>.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

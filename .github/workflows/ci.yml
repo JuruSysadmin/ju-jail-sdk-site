@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: sdk-site
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: JuruSysadmin/ju-jail-sdk
+          path: sdk
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: sdk/.node-version
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - name: Build SDK
+        working-directory: sdk
+        run: npm ci --ignore-scripts && npm run build
+      - name: Build site
+        working-directory: sdk-site
+        run: npm run build

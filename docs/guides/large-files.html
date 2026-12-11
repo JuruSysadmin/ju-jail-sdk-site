@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Large files & spreadsheets — Ju-Jail</title>
+    <meta name="description" content="Process large workbooks with streaming uploads and downloads." />
+    <meta property="og:title" content="Large files & spreadsheets — Ju-Jail" />
+    <meta property="og:description" content="Process large workbooks with streaming uploads and downloads." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/guides/large-files.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/guides/large-files.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Large files &amp; spreadsheets</h1>
+<p>Use <code>upload</code> / <code>download</code> for workbooks up to the API limit (40 MiB). Integrity is checked with size and SHA-256 on the transfer lease.</p></header>
+<ol>
+  <li>Upload the spreadsheet with <code>upload</code>.</li>
+  <li>Run a guest tool that exists on your image (for example <code>/usr/bin/sha256sum</code> for integrity checks). Do not assume LibreOffice/Python unless provisioned.</li>
+  <li>Download results with <code>download</code> to a private temp file, then <code>rename</code> into place.</li>
+</ol>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="g-xlsx" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="g-xlsx" class="code" tabindex="0"><code>import { createHash } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
+import { mkdtemp, rename, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  ttlSeconds: 120,
+});
+try {
+  await sandbox.upload("input.xlsx", createReadStream("./input.xlsx"));
+  const sum = await sandbox.runCommand("/usr/bin/sha256sum", [
+    "/run/ju-jail-files/workspace/input.xlsx",
+  ]);
+  console.log(sum.stdout.toString("utf8"));
+
+  const staging = await mkdtemp("./.ju-jail-download-");
+  const temporary = join(staging, "out");
+  try {
+    await sandbox.download(
+      "input.xlsx",
+      createWriteStream(temporary, { flags: "wx", mode: 0o600 }),
+    );
+    await rename(temporary, "./verified.xlsx");
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+} finally {
+  await sandbox.stop();
+}</code></pre>
+</div>
+<p>Local smoke evidence (not a production SLA): 30 MiB upload/download on the order of hundreds of MiB/s on the development host — see <code>guest-streaming.md</code>.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Resource limits — Ju-Jail</title>
+    <meta name="description" content="Admission, CPU, memory, storage quotas." />
+    <meta property="og:title" content="Resource limits — Ju-Jail" />
+    <meta property="og:description" content="Admission, CPU, memory, storage quotas." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/sandbox/resource-limits.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/sandbox/resource-limits.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Resource limits</h1>
+<p>Limits are enforced by the Runtime, not by inventing SDK knobs.</p></header>
+<ul>
+  <li>Admission: pool size <code>max_sandboxes</code> (1–16); each slot reserves 1 CPU and 512 MiB on the host in the Phase 8 config model.</li>
+  <li>Per-VM CPU, memory, swap, and tasks via cgroups v2.</li>
+  <li>Workspace storage quotas (streaming phase).</li>
+  <li>Small files API: up to 16 KiB per read/write.</li>
+  <li>Streaming: up to 40 MiB per transfer.</li>
+  <li>HTTP: header/body limits, concurrency caps, ~130s HTTP deadline on the API.</li>
+</ul>
+<p>Sources: <code>phase-8-http-api.md</code>, <code>resource-admission.md</code>, <code>guest-streaming.md</code>.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

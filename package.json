@@ -1,0 +1,17 @@
+{
+  "name": "@ju-jail2/sdk-site",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static documentation site for @ju-jail2/sdk (sdk.infrapilot.lat)",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "gen": "node gen.mjs",
+    "api": "npx --yes typedoc@0.28.20 --entryPoints ../sdk/src/index.ts --tsconfig ../sdk/tsconfig.json --out api --name @ju-jail2/sdk --excludePrivate --excludeInternal --readme none --includeVersion",
+    "build": "npm run gen && npm run api",
+    "deploy": "npx --yes wrangler@4 pages deploy . --project-name=ju-jail-sdk"
+  }
+}

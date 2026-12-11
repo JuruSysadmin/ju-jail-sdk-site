@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Installation — Ju-Jail</title>
+    <meta name="description" content="Install Ju-Jail Runtime prerequisites: Linux, KVM, Firecracker, jailer, guest artifacts." />
+    <meta property="og:title" content="Installation — Ju-Jail" />
+    <meta property="og:description" content="Install Ju-Jail Runtime prerequisites: Linux, KVM, Firecracker, jailer, guest artifacts." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/getting-started/installation" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/getting-started/installation" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Installation</h1>
+<p>Prepare a Linux host before installing <code>@ju-jail2/sdk</code>. The SDK alone cannot create sandboxes.</p></header>
+<h2>Host requirements</h2>
+<ul>
+  <li>Linux <strong>x86_64</strong> (amd64) with KVM (<code>/dev/kvm</code>, API version 12)</li>
+  <li>cgroups v2 mounted at <code>/sys/fs/cgroup</code></li>
+  <li>Go <strong>1.27.5</strong> to build the <code>runner</code> binary from source</li>
+  <li>Official Firecracker and jailer <strong>v1.17.0</strong> static PIE binaries</li>
+</ul>
+<h2>Build the Runtime</h2>
+<p>From the <code>runner/</code> directory of <a href="https://github.com/JuruSysadmin/ju-jail">JuruSysadmin/ju-jail</a>:</p>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="inst-build" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="inst-build" class="code" tabindex="0"><code>cd runner
+go build -o bin/runner ./cmd/runner
+./bin/runner doctor</code></pre>
+</div>
+<p><code>doctor</code> checks Linux architecture, KVM, cgroups v2, TUN access, and whether <code>firecracker</code> / <code>jailer</code> are on <code>PATH</code>. Exit code <code>0</code> means prerequisites are satisfied.</p>
+<h2>Firecracker and jailer</h2>
+<p>Use the official static PIE release v1.17.0 (not dynamically linked distro packages). The supported layout is:</p>
+<pre class="code"><code>/opt/ju-jail/firecracker/v1.17.0/firecracker
+/opt/ju-jail/firecracker/v1.17.0/jailer</code></pre>
+<p>Verify checksums before install. Procedure: <code>runner/docs/firecracker-binary-compatibility.md</code>.</p>
+<h2>Guest artifacts</h2>
+<ul>
+  <li>Kernel: Amazon Linux microVM <strong>6.18.65+</strong></li>
+  <li>Rootfs: Ubuntu <strong>24.04</strong> ext4 (offline profile)</li>
+  <li>Manifest: guest-boot artifacts JSON for the operator</li>
+</ul>
+<p>See <code>runner/docs/first-boot-artifacts.md</code> and <code>first-boot-artifacts.json</code>.</p>
+<h2>SDK package</h2>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="inst-npm" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="inst-npm" class="code" tabindex="0"><code>npm install @ju-jail2/sdk</code></pre>
+</div>
+<p>Requires <strong>Node.js 24+</strong>. Use only in Route Handlers, Server Actions, or Node scripts on the same host as the Runtime.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

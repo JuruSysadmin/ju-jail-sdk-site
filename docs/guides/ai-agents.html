@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>AI Agents — Ju-Jail SDK</title>
+    <meta name="description" content="Pattern for agent tools using sandboxes." />
+    <meta property="og:title" content="AI Agents — Ju-Jail SDK" />
+    <meta property="og:description" content="Pattern for agent tools using sandboxes." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/guides/ai-agents.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/guides/ai-agents.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>AI Agents</h1>
+<p>Agents own prompts and tools; Ju-Jail owns isolation. Expose a server-side tool that creates a sandbox, runs work, then stops.</p></header>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="g-agent" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="g-agent" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+/** Example tool handler — not part of @ju-jail2/sdk */
+export async function runInSandbox(argv: string[]) {
+  const sandbox = await Sandbox.create({
+    baseUrl: process.env.JU_JAIL_BASE_URL!,
+    timeoutMs: 135_000,
+    ttlSeconds: 120,
+  });
+  try {
+    return await sandbox.runCommand("/bin/echo", argv);
+  } finally {
+    await sandbox.stop();
+  }
+}</code></pre>
+</div>
+<p>Do not ship Runtime credentials or loopback URLs to the browser.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

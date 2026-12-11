@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Create and get — Ju-Jail SDK</title>
+    <meta name="description" content="Sandbox.create and Sandbox.get." />
+    <meta property="og:title" content="Create and get — Ju-Jail SDK" />
+    <meta property="og:description" content="Sandbox.create and Sandbox.get." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/sandbox/create-and-get.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/sandbox/create-and-get.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Create and get</h1>
+<p><code>Sandbox.create</code> returns a ready handle. <code>Sandbox.get</code> reloads a snapshot by id.</p></header>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="cg-create" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="cg-create" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  profile: "offline",
+  ttlSeconds: 60,
+  // idempotencyKey: "optional-stable-key",
+});
+
+console.log(sandbox.id, sandbox.state, sandbox.expiresAt);
+
+const again = await Sandbox.get(sandbox.id, {
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+});
+console.log(again.state);</code></pre>
+</div>
+<ul>
+  <li>Default profile: <code>offline</code> (no guest network).</li>
+  <li><code>state</code> and <code>expiresAt</code> are snapshots from the last create/get response.</li>
+  <li><code>baseUrl</code> and <code>timeoutMs</code> are required on client options.</li>
+</ul></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

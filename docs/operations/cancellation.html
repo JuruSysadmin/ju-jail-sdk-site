@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cancellation — Ju-Jail SDK</title>
+    <meta name="description" content="AbortSignal cancellation semantics." />
+    <meta property="og:title" content="Cancellation — Ju-Jail SDK" />
+    <meta property="og:description" content="AbortSignal cancellation semantics." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/operations/cancellation.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/operations/cancellation.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Cancellation</h1>
+<p>Pass <code>signal</code> on any operation. Abort closes the HTTP operation; promises may still await stream finalizers.</p></header>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="op-cancel" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="op-cancel" class="code" tabindex="0"><code>import { JuJailError, Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  ttlSeconds: 60,
+});
+const controller = new AbortController();
+
+try {
+  const download = sandbox.download("proof.bin", /* Writable */, {
+    signal: controller.signal,
+  });
+  controller.abort();
+  await download;
+} catch (error) {
+  if (error instanceof JuJailError && error.kind === "cancelled") {
+    console.log("cancelled");
+  } else {
+    throw error;
+  }
+} finally {
+  await sandbox.stop();
+}</code></pre>
+</div></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Documentation — Ju-Jail SDK</title>
+    <meta name="description" content="Developer documentation for @ju-jail2/sdk and the self-hosted Ju-Jail Runtime." />
+    <meta property="og:title" content="Documentation — Ju-Jail SDK" />
+    <meta property="og:description" content="Developer documentation for @ju-jail2/sdk and the self-hosted Ju-Jail Runtime." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero">
+  <h1>Documentation</h1>
+  <p>Ju-Jail is a self-hosted Firecracker sandbox runtime with a TypeScript SDK for server-side consumers. Docs are in English; the product landing remains bilingual-friendly.</p>
+</header>
+<p>Start here:</p>
+<ul>
+  <li><a href="/docs/getting-started/installation">Installation</a> — host requirements and Firecracker binaries</li>
+  <li><a href="/docs/getting-started/self-hosting">Self-hosting</a> — supervisor, API, health checks</li>
+  <li><a href="/docs/getting-started/quickstart">Quickstart</a> — first sandbox with the SDK</li>
+  <li><a href="/examples/">Examples</a> — copy-paste recipes</li>
+  <li><a href="/api/">API Reference</a> — TypeDoc from public exports</li>
+</ul>
+<div class="callout warn">
+  <p><strong>Security.</strong> The SDK is server-side only. Keep the API origin on loopback. Remote use requires Cloudflare Access and Go-side JWT validation; do not expose the API until the real Cloudflare smoke has passed.</p>
+</div></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

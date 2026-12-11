@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Examples — Ju-Jail SDK</title>
+    <meta name="description" content="Navigable examples for @ju-jail2/sdk using real public methods." />
+    <meta property="og:title" content="Examples — Ju-Jail SDK" />
+    <meta property="og:description" content="Navigable examples for @ju-jail2/sdk using real public methods." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/examples/" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/examples/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo">
+<header class="page-hero shell">
+  <h1>Examples</h1>
+  <p>All snippets use public <code>@ju-jail2/sdk</code> APIs. Outputs are labeled demonstrations. Guest binaries: <code>/bin/echo</code>, <code>/bin/cat</code>, <code>/bin/sh</code>, <code>/usr/bin/sha256sum</code>.</p>
+</header>
+<div class="shell" data-tabs>
+  <div class="tabs" role="tablist" aria-label="Examples">
+    <button type="button" role="tab" id="tab-qs" aria-controls="panel-qs" aria-selected="true">Quickstart</button>
+    <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="false" tabindex="-1">Commands</button>
+    <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Files</button>
+    <button type="button" role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
+    <button type="button" role="tab" id="tab-cancel" aria-controls="panel-cancel" aria-selected="false" tabindex="-1">Cancellation</button>
+    <button type="button" role="tab" id="tab-err" aria-controls="panel-err" aria-selected="false" tabindex="-1">Errors</button>
+    <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next.js</button>
+    <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">AI Agents</button>
+  </div>
+
+  <div role="tabpanel" id="panel-qs" aria-labelledby="tab-qs">
+    <p class="section-lede">Prerequisite: Runtime <code>/readyz</code> returns 204.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-qs" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-qs" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  ttlSeconds: 60,
+});
+try {
+  const result = await sandbox.runCommand("/bin/echo", ["Hello from Ju-Jail"]);
+  console.log(result.stdout.toString("utf8"));
+} finally {
+  await sandbox.stop();
+}</code></pre>
+</div>
+    <aside class="demo-out"><p class="demo-label">Demonstration — expected output</p><pre><code>Hello from Ju-Jail</code></pre></aside>
+  </div>
+
+  <div role="tabpanel" id="panel-cmd" aria-labelledby="tab-cmd" hidden>
+    <p class="section-lede">Executable + args; non-zero exit codes are returned, not thrown.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-cmd" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-cmd" class="code" tabindex="0"><code>const result = await sandbox.runCommand("/bin/sh", [
+  "-c",
+  "printf 'out\\n'; printf 'err\\n' >&2; exit 7",
+]);
+console.log(result.exitCode, result.stdout.toString(), result.stderr.toString());</code></pre>
+</div>
+    <aside class="demo-out"><p class="demo-label">Demonstration — expected output</p><pre><code>7 out
+err
+</code></pre></aside>
+  </div>
+
+  <div role="tabpanel" id="panel-files" aria-labelledby="tab-files" hidden>
+    <p class="section-lede">Small files via writeFile / readFile (API limit 16 KiB).</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-files" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-files" class="code" tabindex="0"><code>await sandbox.writeFile("hello.txt", "Olá do Ju-Jail\n");
+const bytes = await sandbox.readFile("hello.txt");
+const cat = await sandbox.runCommand("/bin/cat", [
+  "/run/ju-jail-files/workspace/hello.txt",
+]);
+console.log(bytes.toString("utf8"), cat.stdout.toString("utf8"));</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-stream" aria-labelledby="tab-stream" hidden>
+    <p class="section-lede">upload / download with Node streams over HTTPS transfer leases; SDK verifies SHA-256.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-stream" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-stream" class="code" tabindex="0"><code>import { createReadStream, createWriteStream } from "node:fs";
+import { mkdtemp, rename, rm } from "node:fs/promises";
+import { join } from "node:path";
+
+await sandbox.upload("data.bin", createReadStream("./data.bin"));
+const staging = await mkdtemp("./.ju-jail-download-");
+const temporary = join(staging, "out");
+try {
+  await sandbox.download(
+    "data.bin",
+    createWriteStream(temporary, { flags: "wx", mode: 0o600 }),
+  );
+  await rename(temporary, "./data.out.bin");
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-cancel" aria-labelledby="tab-cancel" hidden>
+    <p class="section-lede">AbortSignal → <code>JuJailError</code> kind <code>cancelled</code>.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-cancel" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-cancel" class="code" tabindex="0"><code>import { JuJailError } from "@ju-jail2/sdk";
+import { Writable } from "node:stream";
+
+const controller = new AbortController();
+try {
+  await sandbox.download(
+    "proof.bin",
+    new Writable({
+      write(_c, _e, done) {
+        controller.abort();
+        done();
+      },
+    }),
+    { signal: controller.signal },
+  );
+} catch (error) {
+  if (error instanceof JuJailError && error.kind === "cancelled") {
+    console.log("cancelled");
+  } else throw error;
+}</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-err" aria-labelledby="tab-err" hidden>
+    <p class="section-lede">Distinguish kinds: capacity, timeout, cancelled, cleanup_pending, indeterminate, …</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-err" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-err" class="code" tabindex="0"><code>import { JuJailError, Sandbox } from "@ju-jail2/sdk";
+
+try {
+  await Sandbox.create({
+    baseUrl: process.env.JU_JAIL_BASE_URL!,
+    timeoutMs: 135_000,
+    ttlSeconds: 60,
+  });
+} catch (error) {
+  if (error instanceof JuJailError) {
+    console.log(error.kind, error.status, error.requestId, error.outcomeUnknown);
+  } else throw error;
+}</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-next" aria-labelledby="tab-next" hidden>
+    <p class="section-lede">App Router Route Handler — server only.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-next" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-next" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+export async function POST() {
+  const sandbox = await Sandbox.create({
+    baseUrl: process.env.JU_JAIL_URL!,
+    timeoutMs: 135_000,
+    ttlSeconds: 60,
+  });
+  try {
+    const result = await sandbox.runCommand("/bin/echo", ["ok"]);
+    return Response.json({
+      exitCode: result.exitCode,
+      stdout: result.stdout.toString("utf8"),
+    });
+  } finally {
+    await sandbox.stop();
+  }
+}</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden>
+    <p class="section-lede">Server-side tool wrapper — pattern only, not an SDK method.</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-ai" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-ai" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+export async function agentTool(args: string[]) {
+  const sandbox = await Sandbox.create({
+    baseUrl: process.env.JU_JAIL_BASE_URL!,
+    timeoutMs: 135_000,
+    ttlSeconds: 90,
+  });
+  try {
+    return await sandbox.runCommand("/bin/echo", args);
+  } finally {
+    await sandbox.stop();
+  }
+}</code></pre>
+</div>
+  </div>
+</div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+    <script src="/tabs.js" type="module"></script>
+  </body>
+</html>

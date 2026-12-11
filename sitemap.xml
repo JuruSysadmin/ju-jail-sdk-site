@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sdk.infrapilot.lat/</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/examples/</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/api/</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/getting-started/installation</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/getting-started/self-hosting</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/getting-started/quickstart</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/guides/large-files.html</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/infrastructure/security.html</loc></url>
+</urlset>

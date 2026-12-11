@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Security — Ju-Jail</title>
+    <meta name="description" content="Server-side SDK, explicit local mode and Cloudflare Access for remote API use." />
+    <meta property="og:title" content="Security — Ju-Jail" />
+    <meta property="og:description" content="Server-side SDK, explicit local mode and Cloudflare Access for remote API use." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/infrastructure/security.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/infrastructure/security.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Security</h1></header>
+<ul>
+  <li>SDK is <strong>server-side</strong> (Node.js 24+).</li>
+  <li>Local mode is <strong>unauthenticated</strong> and must be explicitly configured for trusted development.</li>
+  <li>Cloudflare Access mode verifies signed JWTs in Go and applies principal scopes and sandbox ownership.</li>
+  <li>The origin remains on <strong>loopback</strong>; Access and Tunnel provide remote transport and defense in depth.</li>
+  <li>Do not expose the API remotely until the real Cloudflare smoke has passed.</li>
+</ul>
+<p>The documentation site may be public; the Runtime API must not be.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

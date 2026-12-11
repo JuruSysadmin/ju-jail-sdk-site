@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Self-hosting — Ju-Jail</title>
+    <meta name="description" content="Start the Ju-Jail supervisor and loopback HTTP API." />
+    <meta property="og:title" content="Self-hosting — Ju-Jail" />
+    <meta property="og:description" content="Start the Ju-Jail supervisor and loopback HTTP API." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/getting-started/self-hosting" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/getting-started/self-hosting" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Self-hosting</h1>
+<p>Two processes: a privileged <code>supervisor</code> that owns Firecracker/jailer, and an unprivileged <code>api</code> on loopback.</p></header>
+<h2>1. Verify the host</h2>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="sh-doctor" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="sh-doctor" class="code" tabindex="0"><code>bin/runner doctor
+# or JSON:
+bin/runner doctor --json</code></pre>
+</div>
+<h2>2. Supervisor config</h2>
+<p>Example operator config (UIDs, paths, and unit names are operator-chosen):</p>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>JSON</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="sh-json" aria-label="Copy JSON">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="sh-json" class="code" tabindex="0"><code>{
+  "socket": "/run/ju-jail/supervisor.sock",
+  "workspace": "/var/lib/ju-jail/work",
+  "cgroup": "/sys/fs/cgroup/system.slice/ju-jail-supervisor.service",
+  "manifest": "/etc/ju-jail/guest-boot-artifacts.json",
+  "kernel": "/var/lib/ju-jail/artifacts/vmlinux",
+  "rootfs": "/var/lib/ju-jail/artifacts/guest-rootfs.ext4",
+  "firecracker": "/opt/ju-jail/firecracker/v1.17.0/firecracker",
+  "jailer": "/opt/ju-jail/firecracker/v1.17.0/jailer",
+  "auth_mode": "local",
+  "frontend_uid": 944,
+  "frontend_gid": 944,
+  "guest_uid": 943,
+  "guest_gid": 943,
+  "max_sandboxes": 2,
+  "default_ttl_seconds": 120,
+  "max_ttl_seconds": 300
+}</code></pre>
+</div>
+<p>Run the supervisor under a systemd unit with <code>Delegate=cpu memory pids</code>, dedicated UIDs, and protected directories. Details: <code>runner/docs/phase-8-http-api.md</code>.</p>
+<h2>3. Start supervisor and API</h2>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="sh-start" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="sh-start" class="code" tabindex="0"><code>runner supervisor --config /etc/ju-jail/supervisor.json
+runner api --listen 127.0.0.1:8080 --supervisor-socket /run/ju-jail/supervisor.sock --auth-mode local</code></pre>
+</div>
+<p>The API listens on a literal loopback address only. The SDK requires an HTTPS <code>baseUrl</code> (for example behind Cloudflare Access).</p>
+<h2>4. Health and readiness</h2>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="sh-health" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="sh-health" class="code" tabindex="0"><code>curl -i http://127.0.0.1:8080/healthz
+curl -i http://127.0.0.1:8080/readyz
+# both return 204 on success</code></pre>
+</div>
+<div class="callout warn">
+  <p>Local mode has no authentication and is only for trusted development. Keep it on loopback and never route it through a public tunnel. Remote use requires <a href="https://github.com/JuruSysadmin/ju-jail/blob/main/docs/cloudflare-access.md">Cloudflare Access</a>, Go-side JWT validation, and a passed real Cloudflare smoke.</p>
+</div></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

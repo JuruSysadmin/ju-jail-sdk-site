@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Architecture — Ju-Jail</title>
+    <meta name="description" content="SDK to Firecracker to Guest Agent." />
+    <meta property="og:title" content="Architecture — Ju-Jail" />
+    <meta property="og:description" content="SDK to Firecracker to Guest Agent." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/infrastructure/architecture.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/infrastructure/architecture.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Architecture</h1>
+<p>The SDK hides sockets, jailer, vsock, and cleanup behind a small TypeScript surface.</p></header>
+<figure class="arch">
+  <figcaption>Next.js / AI Agents → TypeScript SDK → HTTP API → Runtime Supervisor → Firecracker / Jailer → virtio-vsock → Guest Agent → Linux workload</figcaption>
+</figure>
+<ul>
+  <li>Privilege split: supervisor owns VMM; API runs unprivileged on loopback.</li>
+  <li>Isolation: one Firecracker microVM per sandbox.</li>
+  <li>Lifecycle: admission, TTL, reap, cleanup even if the client disconnects.</li>
+  <li>Files: small PUT/GET and HTTPS transfer leases with SHA-256.</li>
+</ul></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

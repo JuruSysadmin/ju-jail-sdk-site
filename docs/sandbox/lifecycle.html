@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Lifecycle — Ju-Jail SDK</title>
+    <meta name="description" content="TTL, stop, and cleanup_pending." />
+    <meta property="og:title" content="Lifecycle — Ju-Jail SDK" />
+    <meta property="og:description" content="TTL, stop, and cleanup_pending." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/sandbox/lifecycle.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/sandbox/lifecycle.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Lifecycle</h1>
+<p>The Runtime owns the microVM independently of the HTTP request that created it.</p></header>
+<ul>
+  <li><strong>TTL</strong> — <code>ttlSeconds</code> bounds sandbox lifetime.</li>
+  <li><strong>stop()</strong> — DELETE; <code>204</code> confirms release. <code>202</code> means cleanup still pending (<code>JuJailError</code> kind <code>cleanup_pending</code>); retry <code>stop</code> explicitly.</li>
+  <li>The SDK does not automatically replay mutations with indeterminate outcomes.</li>
+</ul>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="lc-stop" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="lc-stop" class="code" tabindex="0"><code>import { JuJailError, Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  ttlSeconds: 60,
+});
+try {
+  // ... work ...
+} finally {
+  try {
+    await sandbox.stop();
+  } catch (error) {
+    if (error instanceof JuJailError && error.kind === "cleanup_pending") {
+      // poll Sandbox.get / retry stop after retryAfterSeconds
+    } else {
+      throw error;
+    }
+  }
+}</code></pre>
+</div></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quickstart — Ju-Jail SDK</title>
+    <meta name="description" content="Create a sandbox, run /bin/echo, and stop." />
+    <meta property="og:title" content="Quickstart — Ju-Jail SDK" />
+    <meta property="og:description" content="Create a sandbox, run /bin/echo, and stop." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/getting-started/quickstart" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/getting-started/quickstart" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>Quickstart</h1>
+<p>Three steps: Runtime up, SDK installed, first command in a microVM.</p></header>
+<ol class="steps">
+  <li><p>Install and start the Runtime (<a href="/docs/getting-started/self-hosting">self-hosting</a>) until <code>/readyz</code> returns 204.</p></li>
+  <li><p>Install the SDK.</p><div class="panel copyable">
+  <div class="panel-head">
+    <span>shell</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="qs-npm" aria-label="Copy shell">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="qs-npm" class="code" tabindex="0"><code>npm install @ju-jail2/sdk</code></pre>
+</div></li>
+  <li><p>Create a sandbox and run <code>/bin/echo</code> (available in the Ubuntu guest).</p>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="qs-ts" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="qs-ts" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
+
+const sandbox = await Sandbox.create({
+  baseUrl: process.env.JU_JAIL_BASE_URL!,
+  timeoutMs: 135_000,
+  ttlSeconds: 60,
+});
+
+try {
+  const result = await sandbox.runCommand("/bin/echo", [
+    "Hello from Ju-Jail",
+  ]);
+  console.log(result.stdout.toString("utf8"), result.exitCode);
+} finally {
+  await sandbox.stop();
+}</code></pre>
+</div>
+<aside class="demo-out" aria-label="Expected output">
+  <p class="demo-label">Demonstration — expected output</p>
+  <pre tabindex="0"><code>Hello from Ju-Jail
+0</code></pre>
+</aside>
+  </li>
+</ol>
+<p>Guest executables used in smokes: <code>/bin/echo</code>, <code>/bin/cat</code>, <code>/bin/sh</code>, <code>/usr/bin/sha256sum</code>. Do not assume Python or Node inside the guest unless your image includes them.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>
