@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PTY — Ju-Jail SDK</title>
+    <meta name="description" content="Interactive guest PTY over WebSocket with sandbox.pty.create." />
+    <meta property="og:title" content="PTY — Ju-Jail SDK" />
+    <meta property="og:description" content="Interactive guest PTY over WebSocket with sandbox.pty.create." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdk.infrapilot.lat/docs/operations/pty.html" />
+    <link rel="canonical" href="https://sdk.infrapilot.lat/docs/operations/pty.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Skip to content</a>
+    <div data-site-header></div>
+    <main id="conteudo"><div class="shell docs-layout">
+        <div data-docs-nav></div>
+        <article class="docs-content">
+<header class="page-hero"><h1>PTY</h1>
+<p><code>sandbox.pty.create</code> opens <code>GET /v1/sandboxes/{id}/pty</code> as <code>wss</code> (Cloudflare Access Service Token). Requires <code>sandbox:exec</code> and ownership. One guest operation at a time; session ends at 30 minutes or sandbox TTL.</p></header>
+<h2>Wire protocol</h2>
+<ul>
+  <li><strong>Binary</strong> — PTY bytes (guest ↔ client)</li>
+  <li><strong>Text resize</strong> — <code>{"type":"resize","cols":N,"rows":M}</code> (client → server)</li>
+  <li><strong>Text exit</strong> — <code>{"type":"exit","exit_code":N}</code> (server → client)</li>
+  <li><strong>Query</strong> — <code>cols</code> / <code>rows</code> (1–512, defaults 80×24)</li>
+</ul>
+<div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="op-pty" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="op-pty" class="code" tabindex="0"><code>import { UpstreamPtyError } from "@ju-jail2/sdk";
+
+const pty = await sandbox.pty.create({
+  cols: 80,
+  rows: 24,
+  onData: (data) => process.stdout.write(data),
+  onExit: (code) => console.log("exit", code),
+});
+pty.send("uname -a\n");
+pty.resize(120, 40);
+await pty.close();</code></pre>
+</div>
+<p>Open or frame failures throw <code>UpstreamPtyError</code> (<code>kind: "transport"</code>), not a generic HTTP 502.</p></article>
+      </div></main>
+    <div data-site-footer></div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/copy.js" type="module"></script>
+
+  </body>
+</html>
