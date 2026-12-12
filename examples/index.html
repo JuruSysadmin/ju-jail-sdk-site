@@ -31,6 +31,7 @@
     <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="false" tabindex="-1">Commands</button>
     <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Files</button>
     <button type="button" role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
+    <button type="button" role="tab" id="tab-pty" aria-controls="panel-pty" aria-selected="false" tabindex="-1">PTY</button>
     <button type="button" role="tab" id="tab-cancel" aria-controls="panel-cancel" aria-selected="false" tabindex="-1">Cancellation</button>
     <button type="button" role="tab" id="tab-err" aria-controls="panel-err" aria-selected="false" tabindex="-1">Errors</button>
     <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next.js</button>
@@ -130,6 +131,28 @@ try {
 } finally {
   await rm(staging, { recursive: true, force: true });
 }</code></pre>
+</div>
+  </div>
+
+  <div role="tabpanel" id="panel-pty" aria-labelledby="tab-pty" hidden>
+    <p class="section-lede"><code>sandbox.pty.create</code> — interactive WebSocket PTY (<code>wss</code>).</p>
+    <div class="panel copyable">
+  <div class="panel-head">
+    <span>TypeScript</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="ex-pty" aria-label="Copy TypeScript">Copy</button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre id="ex-pty" class="code" tabindex="0"><code>const pty = await sandbox.pty.create({
+  cols: 80,
+  rows: 24,
+  onData: (data) => process.stdout.write(data),
+  onExit: (code) => console.log("exit", code),
+});
+pty.send("uname -a\n");
+pty.resize(120, 40);
+await pty.close();</code></pre>
 </div>
   </div>
 

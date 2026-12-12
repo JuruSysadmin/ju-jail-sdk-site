@@ -400,6 +400,38 @@ try {
 <p>Publish the destination file only after <code>download</code> resolves. A failure may leave partial bytes.</p>`,
   },
   {
+    file: "docs/operations/pty.html",
+    path: "/docs/operations/pty.html",
+    title: "PTY — Ju-Jail SDK",
+    description: "Interactive guest PTY over WebSocket with sandbox.pty.create.",
+    body: `
+<header class="page-hero"><h1>PTY</h1>
+<p><code>sandbox.pty.create</code> opens <code>GET /v1/sandboxes/{id}/pty</code> as <code>wss</code> (Cloudflare Access Service Token). Requires <code>sandbox:exec</code> and ownership. One guest operation at a time; session ends at 30 minutes or sandbox TTL.</p></header>
+<h2>Wire protocol</h2>
+<ul>
+  <li><strong>Binary</strong> — PTY bytes (guest ↔ client)</li>
+  <li><strong>Text resize</strong> — <code>{"type":"resize","cols":N,"rows":M}</code> (client → server)</li>
+  <li><strong>Text exit</strong> — <code>{"type":"exit","exit_code":N}</code> (server → client)</li>
+  <li><strong>Query</strong> — <code>cols</code> / <code>rows</code> (1–512, defaults 80×24)</li>
+</ul>
+${codePanel(
+  "op-pty",
+  "TypeScript",
+  `import { UpstreamPtyError } from "@ju-jail2/sdk";
+
+const pty = await sandbox.pty.create({
+  cols: 80,
+  rows: 24,
+  onData: (data) => process.stdout.write(data),
+  onExit: (code) => console.log("exit", code),
+});
+pty.send("uname -a\\n");
+pty.resize(120, 40);
+await pty.close();`,
+)}
+<p>Open or frame failures throw <code>UpstreamPtyError</code> (<code>kind: "transport"</code>), not a generic HTTP 502.</p>`,
+  },
+  {
     file: "docs/operations/cancellation.html",
     path: "/docs/operations/cancellation.html",
     title: "Cancellation — Ju-Jail SDK",
@@ -625,6 +657,7 @@ write(
     <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="false" tabindex="-1">Commands</button>
     <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Files</button>
     <button type="button" role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
+    <button type="button" role="tab" id="tab-pty" aria-controls="panel-pty" aria-selected="false" tabindex="-1">PTY</button>
     <button type="button" role="tab" id="tab-cancel" aria-controls="panel-cancel" aria-selected="false" tabindex="-1">Cancellation</button>
     <button type="button" role="tab" id="tab-err" aria-controls="panel-err" aria-selected="false" tabindex="-1">Errors</button>
     <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next.js</button>
@@ -704,6 +737,23 @@ try {
 } finally {
   await rm(staging, { recursive: true, force: true });
 }`,
+    )}
+  </div>
+
+  <div role="tabpanel" id="panel-pty" aria-labelledby="tab-pty" hidden>
+    <p class="section-lede"><code>sandbox.pty.create</code> — interactive WebSocket PTY (<code>wss</code>).</p>
+    ${codePanel(
+      "ex-pty",
+      "TypeScript",
+      `const pty = await sandbox.pty.create({
+  cols: 80,
+  rows: 24,
+  onData: (data) => process.stdout.write(data),
+  onExit: (code) => console.log("exit", code),
+});
+pty.send("uname -a\\n");
+pty.resize(120, 40);
+await pty.close();`,
     )}
   </div>
 
@@ -819,6 +869,7 @@ write(
   <url><loc>https://sdk.infrapilot.lat/docs/getting-started/self-hosting</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/getting-started/quickstart</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/guides/large-files.html</loc></url>
+  <url><loc>https://sdk.infrapilot.lat/docs/operations/pty.html</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/infrastructure/security.html</loc></url>
 </urlset>
 `,
