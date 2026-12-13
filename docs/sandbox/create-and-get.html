@@ -38,7 +38,7 @@
 const sandbox = await Sandbox.create({
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
-  profile: "offline",
+  templateId: "base",
   ttlSeconds: 60,
   // idempotencyKey: "optional-stable-key",
 });
@@ -52,7 +52,7 @@ const again = await Sandbox.get(sandbox.id, {
 console.log(again.state);</code></pre>
 </div>
 <ul>
-  <li>Default profile: <code>offline</code> (no guest network).</li>
+  <li><code>templateId</code> selects the operator template installed on the Runtime host (<code>base</code> in the examples). Optional <code>vcpuCount</code> and <code>memoryMiB</code> must fit the template envelope.</li>
   <li><code>state</code> and <code>expiresAt</code> are snapshots from the last create/get response.</li>
   <li><code>baseUrl</code> and <code>timeoutMs</code> are required on client options.</li>
 </ul></article>

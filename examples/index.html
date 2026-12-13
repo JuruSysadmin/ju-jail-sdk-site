@@ -31,7 +31,6 @@
     <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="false" tabindex="-1">Commands</button>
     <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Files</button>
     <button type="button" role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
-    <button type="button" role="tab" id="tab-pty" aria-controls="panel-pty" aria-selected="false" tabindex="-1">PTY</button>
     <button type="button" role="tab" id="tab-cancel" aria-controls="panel-cancel" aria-selected="false" tabindex="-1">Cancellation</button>
     <button type="button" role="tab" id="tab-err" aria-controls="panel-err" aria-selected="false" tabindex="-1">Errors</button>
     <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next.js</button>
@@ -51,6 +50,7 @@
   <pre id="ex-qs" class="code" tabindex="0"><code>import { Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 60,
@@ -134,28 +134,6 @@ try {
 </div>
   </div>
 
-  <div role="tabpanel" id="panel-pty" aria-labelledby="tab-pty" hidden>
-    <p class="section-lede"><code>sandbox.pty.create</code> — interactive WebSocket PTY (<code>wss</code>).</p>
-    <div class="panel copyable">
-  <div class="panel-head">
-    <span>TypeScript</span>
-    <span class="copy">
-      <button type="button" class="copy-button" command="--copy" commandfor="ex-pty" aria-label="Copy TypeScript">Copy</button>
-      <span class="tip" role="status"></span>
-    </span>
-  </div>
-  <pre id="ex-pty" class="code" tabindex="0"><code>const pty = await sandbox.pty.create({
-  cols: 80,
-  rows: 24,
-  onData: (data) => process.stdout.write(data),
-  onExit: (code) => console.log("exit", code),
-});
-pty.send("uname -a\n");
-pty.resize(120, 40);
-await pty.close();</code></pre>
-</div>
-  </div>
-
   <div role="tabpanel" id="panel-cancel" aria-labelledby="tab-cancel" hidden>
     <p class="section-lede">AbortSignal → <code>JuJailError</code> kind <code>cancelled</code>.</p>
     <div class="panel copyable">
@@ -203,6 +181,7 @@ try {
 
 try {
   await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,
@@ -229,6 +208,7 @@ try {
 
 export async function POST() {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,
@@ -260,6 +240,7 @@ export async function POST() {
 
 export async function agentTool(args: string[]) {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 90,

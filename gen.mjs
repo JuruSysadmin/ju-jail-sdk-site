@@ -134,7 +134,7 @@ go build -o bin/runner ./cmd/runner
 <h2>Guest artifacts</h2>
 <ul>
   <li>Kernel: Amazon Linux microVM <strong>6.18.65+</strong></li>
-  <li>Rootfs: Ubuntu <strong>24.04</strong> ext4 (offline profile)</li>
+  <li>Rootfs: Ubuntu <strong>24.04</strong> ext4 (operator templates, no guest network by default)</li>
   <li>Manifest: guest-boot artifacts JSON for the operator</li>
 </ul>
 <p>See <code>runner/docs/first-boot-artifacts.md</code> and <code>first-boot-artifacts.json</code>.</p>
@@ -217,6 +217,7 @@ ${codePanel(
   `import { Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 60,
@@ -256,7 +257,7 @@ ${codePanel(
 const sandbox = await Sandbox.create({
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
-  profile: "offline",
+  templateId: "base",
   ttlSeconds: 60,
   // idempotencyKey: "optional-stable-key",
 });
@@ -270,7 +271,7 @@ const again = await Sandbox.get(sandbox.id, {
 console.log(again.state);`,
 )}
 <ul>
-  <li>Default profile: <code>offline</code> (no guest network).</li>
+  <li><code>templateId</code> selects the operator template installed on the Runtime host (<code>base</code> in the examples). Optional <code>vcpuCount</code> and <code>memoryMiB</code> must fit the template envelope.</li>
   <li><code>state</code> and <code>expiresAt</code> are snapshots from the last create/get response.</li>
   <li><code>baseUrl</code> and <code>timeoutMs</code> are required on client options.</li>
 </ul>`,
@@ -294,6 +295,7 @@ ${codePanel(
   `import { JuJailError, Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 60,
@@ -400,38 +402,6 @@ try {
 <p>Publish the destination file only after <code>download</code> resolves. A failure may leave partial bytes.</p>`,
   },
   {
-    file: "docs/operations/pty.html",
-    path: "/docs/operations/pty.html",
-    title: "PTY — Ju-Jail SDK",
-    description: "Interactive guest PTY over WebSocket with sandbox.pty.create.",
-    body: `
-<header class="page-hero"><h1>PTY</h1>
-<p><code>sandbox.pty.create</code> opens <code>GET /v1/sandboxes/{id}/pty</code> as <code>wss</code> (Cloudflare Access Service Token). Requires <code>sandbox:exec</code> and ownership. One guest operation at a time; session ends at 30 minutes or sandbox TTL.</p></header>
-<h2>Wire protocol</h2>
-<ul>
-  <li><strong>Binary</strong> — PTY bytes (guest ↔ client)</li>
-  <li><strong>Text resize</strong> — <code>{"type":"resize","cols":N,"rows":M}</code> (client → server)</li>
-  <li><strong>Text exit</strong> — <code>{"type":"exit","exit_code":N}</code> (server → client)</li>
-  <li><strong>Query</strong> — <code>cols</code> / <code>rows</code> (1–512, defaults 80×24)</li>
-</ul>
-${codePanel(
-  "op-pty",
-  "TypeScript",
-  `import { UpstreamPtyError } from "@ju-jail2/sdk";
-
-const pty = await sandbox.pty.create({
-  cols: 80,
-  rows: 24,
-  onData: (data) => process.stdout.write(data),
-  onExit: (code) => console.log("exit", code),
-});
-pty.send("uname -a\\n");
-pty.resize(120, 40);
-await pty.close();`,
-)}
-<p>Open or frame failures throw <code>UpstreamPtyError</code> (<code>kind: "transport"</code>), not a generic HTTP 502.</p>`,
-  },
-  {
     file: "docs/operations/cancellation.html",
     path: "/docs/operations/cancellation.html",
     title: "Cancellation — Ju-Jail SDK",
@@ -445,6 +415,7 @@ ${codePanel(
   `import { JuJailError, Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 60,
@@ -483,6 +454,7 @@ ${codePanel(
 
 export async function POST() {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,
@@ -515,6 +487,7 @@ ${codePanel(
 /** Example tool handler — not part of @ju-jail2/sdk */
 export async function runInSandbox(argv: string[]) {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 120,
@@ -551,6 +524,7 @@ import { join } from "node:path";
 import { Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 120,
@@ -604,7 +578,7 @@ try {
     description: "Offline default and controlled networking.",
     body: `
 <header class="page-hero"><h1>Networking</h1>
-<p>The <code>offline</code> profile keeps the guest without a network device. Opt-in networking is policy-driven on the Runtime; the public SDK does not expose port publishing or public HTTPS URLs.</p></header>
+<p>Templates without networking keep the guest without a network device. Opt-in networking is policy-driven on the Runtime; the public SDK does not expose port publishing or public HTTPS URLs.</p></header>
 <p>Internal sockets are generation-scoped. See <code>runner/docs/guest-networking.md</code>.</p>`,
   },
   {
@@ -657,7 +631,6 @@ write(
     <button type="button" role="tab" id="tab-cmd" aria-controls="panel-cmd" aria-selected="false" tabindex="-1">Commands</button>
     <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Files</button>
     <button type="button" role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
-    <button type="button" role="tab" id="tab-pty" aria-controls="panel-pty" aria-selected="false" tabindex="-1">PTY</button>
     <button type="button" role="tab" id="tab-cancel" aria-controls="panel-cancel" aria-selected="false" tabindex="-1">Cancellation</button>
     <button type="button" role="tab" id="tab-err" aria-controls="panel-err" aria-selected="false" tabindex="-1">Errors</button>
     <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next.js</button>
@@ -672,6 +645,7 @@ write(
       `import { Sandbox } from "@ju-jail2/sdk";
 
 const sandbox = await Sandbox.create({
+  templateId: "base",
   baseUrl: process.env.JU_JAIL_BASE_URL!,
   timeoutMs: 135_000,
   ttlSeconds: 60,
@@ -740,23 +714,6 @@ try {
     )}
   </div>
 
-  <div role="tabpanel" id="panel-pty" aria-labelledby="tab-pty" hidden>
-    <p class="section-lede"><code>sandbox.pty.create</code> — interactive WebSocket PTY (<code>wss</code>).</p>
-    ${codePanel(
-      "ex-pty",
-      "TypeScript",
-      `const pty = await sandbox.pty.create({
-  cols: 80,
-  rows: 24,
-  onData: (data) => process.stdout.write(data),
-  onExit: (code) => console.log("exit", code),
-});
-pty.send("uname -a\\n");
-pty.resize(120, 40);
-await pty.close();`,
-    )}
-  </div>
-
   <div role="tabpanel" id="panel-cancel" aria-labelledby="tab-cancel" hidden>
     <p class="section-lede">AbortSignal → <code>JuJailError</code> kind <code>cancelled</code>.</p>
     ${codePanel(
@@ -794,6 +751,7 @@ try {
 
 try {
   await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,
@@ -815,6 +773,7 @@ try {
 
 export async function POST() {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,
@@ -841,6 +800,7 @@ export async function POST() {
 
 export async function agentTool(args: string[]) {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 90,
@@ -869,7 +829,6 @@ write(
   <url><loc>https://sdk.infrapilot.lat/docs/getting-started/self-hosting</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/getting-started/quickstart</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/guides/large-files.html</loc></url>
-  <url><loc>https://sdk.infrapilot.lat/docs/operations/pty.html</loc></url>
   <url><loc>https://sdk.infrapilot.lat/docs/infrastructure/security.html</loc></url>
 </urlset>
 `,

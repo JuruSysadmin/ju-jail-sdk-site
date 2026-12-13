@@ -38,6 +38,7 @@
 /** Example tool handler — not part of @ju-jail2/sdk */
 export async function runInSandbox(argv: string[]) {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_BASE_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 120,

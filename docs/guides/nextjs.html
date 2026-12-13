@@ -37,6 +37,7 @@
 
 export async function POST() {
   const sandbox = await Sandbox.create({
+    templateId: "base",
     baseUrl: process.env.JU_JAIL_URL!,
     timeoutMs: 135_000,
     ttlSeconds: 60,

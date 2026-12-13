@@ -43,7 +43,6 @@
         { href: "/docs/operations/commands", label: "Commands" },
         { href: "/docs/operations/files", label: "Files" },
         { href: "/docs/operations/streaming", label: "Streaming" },
-        { href: "/docs/operations/pty", label: "PTY" },
         { href: "/docs/operations/cancellation", label: "Cancellation" },
       ],
     },
